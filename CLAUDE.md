@@ -78,6 +78,20 @@
   `torch_greater_equal_1_13`) for version-dependent behaviour.
 - One behaviour per test: a test has one `assert` or one `pytest.raises`. Split a test that checks
   several things (equal, different, negative, ...) into several tests.
+- A test may combine `pytest.raises` (or `pytest.warns`) with an `assert` that checks the state
+  after the error (for example that the input was not mutated). This is one behaviour: the call
+  fails and leaves the state unchanged.
+
+  ```python
+  data = {"a": torch.ones(1), "b": "abc"}
+  with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received str"):
+      apply_to_tensors(data, torch.neg)
+  assert objects_are_equal(data, {"a": torch.ones(1), "b": "abc"})
+  ```
+
+- Do not use `contextlib.suppress` in place of `pytest.raises` to swallow an expected exception:
+  it passes when no exception is raised, so the test does not prove the error happens. Use
+  `pytest.raises` with `match`, then assert on the state afterwards if needed.
 - Keep the unit tests simple and fast: no sleeps, no large data, no real network or heavy I/O,
   and no logic (loops, branches) in the test body. Anything slow or concurrent belongs in
   `tests/integration/`.
