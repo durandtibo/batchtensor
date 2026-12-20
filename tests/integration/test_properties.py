@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 import torch
 from coola.equality import objects_are_equal
+from coola.testing.marks import numpy_available
 
 from batchtensor import nested, tensor
 
@@ -164,9 +165,13 @@ def snapshot(value: Any) -> Any:
 
 
 PURE_CASES = [(name, fn) for name, fn in ALL_FUNCTIONS if name not in SKIPPED]
+PURE_PARAMS = [
+    pytest.param(name, fn, id=name, marks=numpy_available if name == "nested.to_numpy" else ())
+    for name, fn in PURE_CASES
+]
 
 
-@pytest.mark.parametrize(("name", "fn"), PURE_CASES, ids=[name for name, _ in PURE_CASES])
+@pytest.mark.parametrize(("name", "fn"), PURE_PARAMS)
 def test_inputs_are_not_modified(name: str, fn: Any) -> None:
     args, kwargs = get_inputs(name)
     before = snapshot(args)
