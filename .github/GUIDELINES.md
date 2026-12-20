@@ -36,7 +36,7 @@ The trigger of a reusable workflow is `workflow_call`: it runs when another work
 | Workflow                             | Trigger                                | Purpose                                                                                                         |
 | ------------------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `ci.yaml`                            | pull request, push to `main`, nightly  | Entry point: calls the `ci-*` checks below.                                                                     |
-| `ci-build.yaml`                      | called by `ci.yaml`                    | Build the package and check that the built package installs.                                                    |
+| `ci-build.yaml`                      | called by `ci.yaml`                    | Build the package, check that it installs, and run the tests from the source distribution.                      |
 | `ci-cyclic-imports.yaml`             | called by `ci.yaml`, manual            | Check that there is no circular import (`inv imports.check-cycles`) and the layering contract (`lint-imports`). |
 | `ci-doctest.yaml`                    | called by `ci.yaml`, manual            | Run the doctests (`inv test.doctest`) and check that the documentation builds.                                  |
 | `ci-format.yaml`                     | called by `ci.yaml`, manual            | Check the formatting and the linting of the files (`make format`, `make lint`) and of the Python files.         |
@@ -54,7 +54,7 @@ The trigger of a reusable workflow is `workflow_call`: it runs when another work
 | `nightly-test-package.yaml`          | called by `nightly-package.yaml`       | Run the tests against the installed PyPI package.                                                               |
 | `nightly-test-package-dep.yaml`      | called by `nightly-package.yaml`       | Test the installed PyPI package with the supported versions of one optional dependency.                         |
 | `nightly-test-package-extras.yaml`   | called by `nightly-package.yaml`       | Check that each extra of the PyPI package installs.                                                             |
-| `release-pypi.yaml`                  | version tag `v*.*.*`, manual           | Run the CI, then build and publish the package to PyPI.                                                         |
+| `release-pypi.yaml`                  | version tag `v*.*.*`, manual           | Run the CI, then build, sign, attest (SLSA, GitHub provenance) and publish the package to PyPI.                 |
 | `release-docs.yaml`                  | version tag `v*.*.*`, manual           | Deploy the documentation of the stable version (with `mike`).                                                   |
 | `release-docs-dev.yaml`              | push to `main`, manual                 | Deploy the documentation of the development version.                                                            |
 | `release-docs-publish.yaml`          | called by the two previous workflows   | Build and deploy the documentation (shared logic).                                                              |

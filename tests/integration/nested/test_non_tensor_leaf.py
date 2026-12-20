@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 import torch
+from coola.testing.marks import numpy_available
 
 from batchtensor import nested
 
@@ -33,7 +34,13 @@ CASES: list[tuple[str, dict[str, Any]]] = (
 )
 
 
-@pytest.mark.parametrize(("name", "kwargs"), CASES, ids=[name for name, _ in CASES])
+PARAMS = [
+    pytest.param(name, kwargs, id=name, marks=numpy_available if name == "to_numpy" else ())
+    for name, kwargs in CASES
+]
+
+
+@pytest.mark.parametrize(("name", "kwargs"), PARAMS)
 def test_non_tensor_leaf_raises_type_error(name: str, kwargs: dict[str, Any]) -> None:
     data: Any = {"a": torch.ones(2, 3), "b": "abc"}
     with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received str"):
