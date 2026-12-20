@@ -430,3 +430,64 @@ def test_repeat_along_batch_non_tensor_leaf() -> None:
     data: Any = {"a": "x"}
     with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received str"):
         repeat_along_batch(data, 2)
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+def test_cat_along_batch_mismatched_shapes_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"Sizes of tensors must match except in dimension 0"):
+        cat_along_batch([{"a": torch.ones(2, 2)}, {"a": torch.ones(2, 3)}])
+
+
+def test_cat_along_batch_non_tensor_leaf_raises() -> None:
+    data: Any = [{"a": torch.ones(2, 2)}, {"a": 1}]
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        cat_along_batch(data)
+
+
+def test_cat_along_seq_non_tensor_leaf_raises() -> None:
+    data: Any = [{"a": torch.ones(2, 2)}, {"a": 1}]
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        cat_along_seq(data)
+
+
+def test_cat_along_batch_single_item() -> None:
+    assert objects_are_equal(
+        cat_along_batch([{"a": torch.tensor([[1, 2]])}]), {"a": torch.tensor([[1, 2]])}
+    )
+
+
+def test_cat_along_batch_does_not_modify_inputs() -> None:
+    data = [{"a": torch.ones(1, 2)}, {"a": torch.zeros(1, 2)}]
+    cat_along_batch(data)
+    assert objects_are_equal(data, [{"a": torch.ones(1, 2)}, {"a": torch.zeros(1, 2)}])
+
+
+def test_stack_along_batch_mismatched_shapes_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"stack expects each tensor to be equal size"):
+        stack_along_batch([{"a": torch.ones(2)}, {"a": torch.ones(3)}])
+
+
+def test_stack_along_seq_non_tensor_leaf_raises() -> None:
+    data: Any = [{"a": torch.ones(2)}, {"a": 1}]
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        stack_along_seq(data)
+
+
+def test_repeat_along_seq_non_tensor_leaf_raises() -> None:
+    data: Any = {"a": 1}
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        repeat_along_seq(data, repeats=2)
+
+
+def test_repeat_along_seq_1d_leaf_raises() -> None:
+    with pytest.raises(ValueError, match=r"repeat_along_seq requires a tensor with at least 2"):
+        repeat_along_seq({"a": torch.ones(2)}, repeats=2)
+
+
+def test_repeat_along_batch_negative_repeats_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"negative dimension"):
+        repeat_along_batch({"a": torch.ones(2, 1)}, repeats=-1)

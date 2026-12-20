@@ -318,3 +318,80 @@ def test_roll_along_batch_shifts_0() -> None:
     assert objects_are_equal(
         roll_along_batch(torch.tensor([[0, 1], [2, 3]]), 0), torch.tensor([[0, 1], [2, 3]])
     )
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+def test_flip_along_batch_empty_batch() -> None:
+    assert objects_are_equal(flip_along_batch(torch.zeros(0, 2)), torch.zeros(0, 2))
+
+
+def test_flip_along_batch_single_item_is_unchanged() -> None:
+    assert objects_are_equal(flip_along_batch(torch.tensor([[1, 2]])), torch.tensor([[1, 2]]))
+
+
+def test_flip_along_batch_3d_only_flips_the_batch() -> None:
+    assert objects_are_equal(
+        flip_along_batch(torch.tensor([[[1, 2]], [[3, 4]]])), torch.tensor([[[3, 4]], [[1, 2]]])
+    )
+
+
+def test_flip_along_seq_3d_only_flips_the_seq() -> None:
+    assert objects_are_equal(
+        flip_along_seq(torch.tensor([[[1], [2], [3]]])), torch.tensor([[[3], [2], [1]]])
+    )
+
+
+def test_flip_along_batch_twice_is_identity() -> None:
+    tensor = torch.arange(6).reshape(3, 2)
+    assert objects_are_equal(flip_along_batch(flip_along_batch(tensor)), tensor)
+
+
+def test_roll_along_batch_empty_batch() -> None:
+    assert objects_are_equal(roll_along_batch(torch.zeros(0, 2), shifts=1), torch.zeros(0, 2))
+
+
+def test_roll_along_batch_negative_shift_larger_than_batch_size() -> None:
+    assert objects_are_equal(roll_along_batch(torch.arange(3), shifts=-4), torch.tensor([1, 2, 0]))
+
+
+def test_roll_along_seq_empty_seq() -> None:
+    assert objects_are_equal(roll_along_seq(torch.zeros(2, 0), shifts=1), torch.zeros(2, 0))
+
+
+def test_roll_along_batch_inverse_shift_is_identity() -> None:
+    tensor = torch.arange(6).reshape(3, 2)
+    assert objects_are_equal(
+        roll_along_batch(roll_along_batch(tensor, shifts=2), shifts=-2), tensor
+    )
+
+
+def test_shuffle_along_batch_single_item_is_unchanged() -> None:
+    assert objects_are_equal(shuffle_along_batch(torch.tensor([[1, 2]])), torch.tensor([[1, 2]]))
+
+
+def test_shuffle_along_batch_keeps_the_rows() -> None:
+    tensor = torch.arange(10).reshape(5, 2)
+    out = shuffle_along_batch(tensor, generator=make_torch_generator(0))
+    assert objects_are_equal(out.sort(dim=0).values, tensor)
+
+
+def test_shuffle_along_batch_moves_rows_together() -> None:
+    tensor = torch.arange(10).reshape(5, 2)
+    out = shuffle_along_batch(tensor, generator=make_torch_generator(0))
+    assert objects_are_equal(out[:, 1] - out[:, 0], torch.ones(5, dtype=torch.long))
+
+
+def test_shuffle_along_batch_does_not_modify_input() -> None:
+    tensor = torch.arange(10).reshape(5, 2)
+    shuffle_along_batch(tensor, generator=make_torch_generator(0))
+    assert objects_are_equal(tensor, torch.arange(10).reshape(5, 2))
+
+
+def test_shuffle_along_seq_keeps_the_batch_rows_independent_of_the_values() -> None:
+    tensor = torch.arange(10).reshape(2, 5)
+    out = shuffle_along_seq(tensor, generator=make_torch_generator(0))
+    assert objects_are_equal(out.sort(dim=1).values, tensor)

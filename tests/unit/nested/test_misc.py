@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import patch
 
 import pytest
@@ -9,6 +9,9 @@ from coola.equality import objects_are_equal
 from coola.utils.tensor import get_available_devices
 
 from batchtensor.nested import clone, contiguous, detach, pin_memory, to
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ###########################
 #     Tests for clone     #
@@ -146,4 +149,54 @@ def test_to_device(device: str) -> None:
             "a": torch.tensor([[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]], device=torch_device),
             "b": torch.tensor([4, 3, 2, 1, 0], device=torch_device),
         },
+    )
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+def test_clone_keeps_autograd_graph() -> None:
+    tensor = torch.ones(2, 2, requires_grad=True)
+    assert cast("Any", clone([tensor]))[0].requires_grad
+
+
+def test_detach_removes_autograd_graph() -> None:
+    tensor = torch.ones(2, 2, requires_grad=True)
+    assert not cast("Any", detach({"a": tensor}))["a"].requires_grad
+
+
+def test_detach_does_not_modify_input() -> None:
+    tensor = torch.ones(2, 2, requires_grad=True)
+    detach({"a": tensor})
+    assert tensor.requires_grad
+
+
+@pytest.mark.parametrize("func", [clone, contiguous, detach])
+def test_empty_dict(func: Callable[[Any], Any]) -> None:
+    assert func({}) == {}
+
+
+@pytest.mark.parametrize("func", [clone, contiguous, detach])
+def test_non_tensor_leaf_raises(func: Callable[[Any], Any]) -> None:
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received str"):
+        func({"a": "abc"})
+
+
+def test_contiguous_makes_transposed_leaf_contiguous() -> None:
+    out = cast("Any", contiguous({"a": torch.ones(2, 3).t()}))
+    assert out["a"].is_contiguous()
+
+
+def test_to_non_tensor_leaf_raises() -> None:
+    data: Any = [torch.ones(1), 1]
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        to(data, dtype=torch.double)
+
+
+def test_to_nested_containers() -> None:
+    assert objects_are_equal(
+        to({"a": [torch.ones(2, 1)], "b": (torch.zeros(2),)}, dtype=torch.long),
+        {"a": [torch.ones(2, 1, dtype=torch.long)], "b": (torch.zeros(2, dtype=torch.long),)},
     )
