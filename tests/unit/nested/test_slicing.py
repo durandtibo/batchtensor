@@ -600,3 +600,92 @@ def test_split_along_seq_list() -> None:
 def test_split_along_batch_empty() -> None:
     with pytest.raises(ValueError, match="does not contain any tensor"):
         split_along_batch({}, 2)
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+def test_select_along_batch_non_tensor_leaf_raises() -> None:
+    data: Any = {"a": torch.ones(2, 2), "b": 1}
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        select_along_batch(data, index=0)
+
+
+def test_select_along_seq_out_of_range_raises() -> None:
+    with pytest.raises(IndexError, match=r"index 5 is out of bounds for dimension 1 with size 2"):
+        select_along_seq({"a": torch.ones(2, 2)}, index=5)
+
+
+def test_select_along_batch_negative_index() -> None:
+    assert objects_are_equal(
+        select_along_batch({"a": torch.arange(6).reshape(3, 2)}, index=-1),
+        {"a": torch.tensor([4, 5])},
+    )
+
+
+def test_select_along_batch_empty_dict() -> None:
+    assert select_along_batch({}, index=0) == {}
+
+
+def test_slice_along_batch_non_tensor_leaf_raises() -> None:
+    data: Any = {"a": 1}
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        slice_along_batch(data)
+
+
+def test_slice_along_seq_empty_dict() -> None:
+    assert slice_along_seq({}, start=1) == {}
+
+
+def test_slice_along_batch_does_not_modify_input() -> None:
+    data = {"a": torch.arange(6).reshape(3, 2)}
+    slice_along_batch(data, start=1)
+    assert objects_are_equal(data, {"a": torch.arange(6).reshape(3, 2)})
+
+
+def test_slice_along_seq_list_of_tensors() -> None:
+    assert objects_are_equal(
+        slice_along_seq([torch.arange(6).reshape(2, 3)], stop=2), [torch.tensor([[0, 1], [3, 4]])]
+    )
+
+
+def test_chunk_along_seq_empty_raises() -> None:
+    with pytest.raises(ValueError, match=r"Cannot split data that does not contain any tensor"):
+        chunk_along_seq({}, chunks=2)
+
+
+def test_chunk_along_batch_non_tensor_leaf_raises() -> None:
+    data: Any = {"a": 1}
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        chunk_along_batch(data, chunks=2)
+
+
+def test_chunk_along_batch_leaves_with_different_batch_sizes_raise() -> None:
+    with pytest.raises(ValueError, match=r"same number of pieces"):
+        chunk_along_batch({"a": torch.ones(4, 1), "b": torch.ones(3)}, chunks=3)
+
+
+def test_chunk_along_seq_dict() -> None:
+    assert objects_are_equal(
+        chunk_along_seq({"a": torch.arange(6).reshape(2, 3)}, chunks=2),
+        ({"a": torch.tensor([[0, 1], [3, 4]])}, {"a": torch.tensor([[2], [5]])}),
+    )
+
+
+def test_chunk_along_batch_chunks_larger_than_batch() -> None:
+    assert objects_are_equal(
+        chunk_along_batch({"a": torch.tensor([[0], [1]])}, chunks=5),
+        ({"a": torch.tensor([[0]])}, {"a": torch.tensor([[1]])}),
+    )
+
+
+def test_split_along_seq_sections_not_matching_size_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"split_with_sizes expects split_sizes to sum exactly"):
+        split_along_seq({"a": torch.ones(2, 4)}, split_size_or_sections=[1, 1])
+
+
+def test_split_along_batch_leaves_with_different_batch_sizes_raise() -> None:
+    with pytest.raises(ValueError, match=r"same number of pieces"):
+        split_along_batch({"a": torch.ones(2, 4), "b": torch.ones(3)}, split_size_or_sections=1)

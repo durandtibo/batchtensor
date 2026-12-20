@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any
+
 import pytest
 import torch
-from coola.equality import objects_are_equal
+from coola.equality import objects_are_allclose, objects_are_equal
 
 from batchtensor.tensor import (
     all_along_batch,
@@ -36,6 +38,9 @@ from batchtensor.tensor import (
     var_along_batch,
     var_along_seq,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 DTYPES = [torch.float, torch.double, torch.long]
 FLOATING_DTYPES = [torch.float, torch.double]
@@ -913,3 +918,154 @@ def test_amax_along_batch_empty_batch_raises() -> None:
 
 def test_sum_along_seq_empty_seq() -> None:
     assert objects_are_equal(sum_along_seq(torch.zeros(2, 0)), torch.zeros(2))
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+SEQ_FUNCS = [
+    all_along_seq,
+    amax_along_seq,
+    amin_along_seq,
+    any_along_seq,
+    argmax_along_seq,
+    argmin_along_seq,
+    logsumexp_along_seq,
+    max_along_seq,
+    mean_along_seq,
+    median_along_seq,
+    min_along_seq,
+    prod_along_seq,
+    std_along_seq,
+    sum_along_seq,
+    var_along_seq,
+]
+
+
+@pytest.mark.parametrize("func", SEQ_FUNCS)
+def test_seq_reduction_1d_tensor_raises(func: Callable[[torch.Tensor], Any]) -> None:
+    with pytest.raises(IndexError, match=r"Dimension out of range"):
+        func(torch.ones(3))
+
+
+def test_mean_along_batch_long_tensor_raises() -> None:
+    with pytest.raises(NotImplementedError, match=r"could not infer output dtype"):
+        mean_along_batch(torch.tensor([[1], [2]]))
+
+
+def test_max_along_batch_returns_first_index_on_ties() -> None:
+    assert objects_are_equal(
+        max_along_batch(torch.tensor([[3], [3], [1]])).indices, torch.tensor([0])
+    )
+
+
+def test_argmax_along_batch_ties_returns_a_valid_index() -> None:
+    assert argmax_along_batch(torch.tensor([[2.0], [2.0]])).shape == (1,)
+
+
+def test_median_along_batch_even_count_returns_lower_median() -> None:
+    assert objects_are_equal(
+        median_along_batch(torch.tensor([[1.0], [2.0], [3.0], [4.0]])).values, torch.tensor([2.0])
+    )
+
+
+def test_median_along_batch_indices() -> None:
+    assert objects_are_equal(
+        median_along_batch(torch.tensor([[1.0], [2.0], [3.0], [4.0]])).indices, torch.tensor([1])
+    )
+
+
+def test_amax_along_batch_nan_propagates() -> None:
+    assert objects_are_equal(
+        amax_along_batch(torch.tensor([[1.0], [float("nan")]])),
+        torch.tensor([float("nan")]),
+        equal_nan=True,
+    )
+
+
+def test_max_along_batch_nan_propagates() -> None:
+    assert objects_are_equal(
+        max_along_batch(torch.tensor([[1.0], [float("nan")]])).values,
+        torch.tensor([float("nan")]),
+        equal_nan=True,
+    )
+
+
+@pytest.mark.parametrize("func", [std_along_batch, var_along_batch])
+def test_std_var_single_item_is_nan_with_a_warning(
+    func: Callable[[torch.Tensor], torch.Tensor],
+) -> None:
+    with pytest.warns(UserWarning, match=r"degrees of freedom is <= 0"):
+        out = func(torch.ones(1, 2))
+    assert objects_are_equal(out, torch.tensor([float("nan"), float("nan")]), equal_nan=True)
+
+
+def test_var_along_batch_single_item_correction_0() -> None:
+    assert objects_are_equal(
+        var_along_batch(torch.ones(1, 2), correction=0), torch.tensor([0.0, 0.0])
+    )
+
+
+def test_sum_along_batch_int32_is_promoted_to_long() -> None:
+    assert sum_along_batch(torch.tensor([[1, 2]], dtype=torch.int32)).dtype == torch.long
+
+
+def test_sum_along_batch_bool_counts_true() -> None:
+    assert objects_are_equal(sum_along_batch(torch.tensor([True, True, False])), torch.tensor(2))
+
+
+def test_prod_along_batch_empty_batch_is_one() -> None:
+    assert objects_are_equal(prod_along_batch(torch.zeros(0, 2)), torch.ones(2))
+
+
+def test_mean_along_batch_empty_batch_is_nan() -> None:
+    assert objects_are_equal(
+        mean_along_batch(torch.zeros(0, 2)), torch.tensor([float("nan")] * 2), equal_nan=True
+    )
+
+
+def test_any_along_batch_empty_batch_is_false() -> None:
+    assert objects_are_equal(any_along_batch(torch.zeros(0, 2)), torch.tensor([False, False]))
+
+
+def test_all_along_batch_empty_batch_is_true() -> None:
+    assert objects_are_equal(all_along_batch(torch.zeros(0, 2)), torch.tensor([True, True]))
+
+
+def test_logsumexp_along_batch_empty_batch_is_minus_inf() -> None:
+    assert objects_are_equal(
+        logsumexp_along_batch(torch.zeros(0, 2)), torch.tensor([-float("inf")] * 2)
+    )
+
+
+def test_any_along_batch_float_input_returns_bool() -> None:
+    assert objects_are_equal(
+        any_along_batch(torch.tensor([[0.0, 1.0], [0.0, 0.0]])), torch.tensor([False, True])
+    )
+
+
+def test_all_along_batch_int_input_returns_bool() -> None:
+    assert objects_are_equal(
+        all_along_batch(torch.tensor([[1, 2], [0, 3]])), torch.tensor([False, True])
+    )
+
+
+def test_logsumexp_along_batch_is_stable_for_large_values() -> None:
+    assert objects_are_allclose(
+        logsumexp_along_batch(torch.tensor([[1000.0], [1000.0]])), torch.tensor([1000.6931472])
+    )
+
+
+def test_logsumexp_along_batch_all_minus_inf() -> None:
+    assert objects_are_equal(
+        logsumexp_along_batch(torch.full((2, 1), -float("inf"))), torch.tensor([-float("inf")])
+    )
+
+
+def test_reduction_keepdim_true_on_3d_tensor_keeps_rank() -> None:
+    assert sum_along_seq(torch.ones(2, 3, 4), keepdim=True).shape == (2, 1, 4)
+
+
+def test_reduction_keepdim_false_on_3d_tensor_removes_dim() -> None:
+    assert sum_along_seq(torch.ones(2, 3, 4)).shape == (2, 4)

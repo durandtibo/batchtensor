@@ -313,3 +313,75 @@ def test_topk_along_seq_k_0_values() -> None:
 def test_topk_k_larger_than_size_raises(func: Callable) -> None:
     with pytest.raises(RuntimeError, match="out of range"):
         func(torch.ones(2, 3), 5)
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+def test_sort_along_batch_nan_is_last_ascending() -> None:
+    assert objects_are_equal(
+        sort_along_batch(torch.tensor([[2.0], [float("nan")], [1.0]])).values,
+        torch.tensor([[1.0], [2.0], [float("nan")]]),
+        equal_nan=True,
+    )
+
+
+def test_sort_along_batch_nan_is_first_descending() -> None:
+    assert objects_are_equal(
+        sort_along_batch(torch.tensor([[2.0], [float("nan")], [1.0]]), descending=True).values,
+        torch.tensor([[float("nan")], [2.0], [1.0]]),
+        equal_nan=True,
+    )
+
+
+def test_sort_along_batch_stable_keeps_order_of_ties() -> None:
+    assert objects_are_equal(
+        sort_along_batch(torch.tensor([[1], [1], [0]]), stable=True).indices,
+        torch.tensor([[2], [0], [1]]),
+    )
+
+
+def test_sort_along_batch_empty_batch() -> None:
+    assert objects_are_equal(sort_along_batch(torch.zeros(0, 2)).values, torch.zeros(0, 2))
+
+
+def test_sort_along_batch_single_item() -> None:
+    assert objects_are_equal(
+        sort_along_batch(torch.tensor([[2, 1]])).indices, torch.tensor([[0, 0]])
+    )
+
+
+def test_sort_along_batch_does_not_modify_input() -> None:
+    tensor = torch.tensor([[3], [1], [2]])
+    sort_along_batch(tensor)
+    assert objects_are_equal(tensor, torch.tensor([[3], [1], [2]]))
+
+
+def test_sort_along_seq_1d_raises() -> None:
+    with pytest.raises(IndexError, match=r"Dimension out of range"):
+        sort_along_seq(torch.ones(3))
+
+
+def test_argsort_along_seq_1d_raises() -> None:
+    with pytest.raises(IndexError, match=r"Dimension out of range"):
+        argsort_along_seq(torch.ones(3))
+
+
+def test_argsort_along_batch_empty_batch() -> None:
+    assert objects_are_equal(
+        argsort_along_batch(torch.zeros(0, 2)), torch.zeros(0, 2, dtype=torch.long)
+    )
+
+
+def test_argsort_along_seq_3d() -> None:
+    assert objects_are_equal(
+        argsort_along_seq(torch.tensor([[[3], [1], [2]]])), torch.tensor([[[1], [2], [0]]])
+    )
+
+
+def test_argsort_along_batch_does_not_modify_input() -> None:
+    tensor = torch.tensor([[3], [1], [2]])
+    argsort_along_batch(tensor)
+    assert objects_are_equal(tensor, torch.tensor([[3], [1], [2]]))

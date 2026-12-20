@@ -323,3 +323,91 @@ def test_slice_along_seq_negative_start() -> None:
         slice_along_seq(torch.tensor([[0, 1, 2], [3, 4, 5]]), start=-1),
         torch.tensor([[2], [5]]),
     )
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+def test_select_along_batch_negative_index() -> None:
+    assert objects_are_equal(
+        select_along_batch(torch.tensor([[0, 1], [2, 3], [4, 5]]), index=-1), torch.tensor([4, 5])
+    )
+
+
+def test_select_along_seq_negative_index() -> None:
+    assert objects_are_equal(
+        select_along_seq(torch.tensor([[0, 1, 2], [3, 4, 5]]), index=-1), torch.tensor([2, 5])
+    )
+
+
+def test_select_along_batch_out_of_range_raises() -> None:
+    with pytest.raises(IndexError, match=r"index 3 is out of bounds for dimension 0 with size 3"):
+        select_along_batch(torch.ones(3, 2), index=3)
+
+
+def test_select_along_seq_out_of_range_raises() -> None:
+    with pytest.raises(IndexError, match=r"index 2 is out of bounds for dimension 1 with size 2"):
+        select_along_seq(torch.ones(3, 2), index=2)
+
+
+def test_select_along_batch_removes_batch_dim() -> None:
+    assert select_along_batch(torch.ones(3, 2, 4), index=0).shape == (2, 4)
+
+
+def test_select_along_seq_removes_seq_dim() -> None:
+    assert select_along_seq(torch.ones(3, 2, 4), index=0).shape == (3, 4)
+
+
+def test_select_along_seq_1d_raises() -> None:
+    with pytest.raises(IndexError, match=r"too many indices for tensor of dimension 1"):
+        select_along_seq(torch.ones(3), index=0)
+
+
+def test_chunk_along_batch_chunks_larger_than_batch() -> None:
+    assert objects_are_equal(
+        chunk_along_batch(torch.tensor([[0], [1]]), chunks=5),
+        (torch.tensor([[0]]), torch.tensor([[1]])),
+    )
+
+
+def test_chunk_along_seq_chunks_larger_than_seq() -> None:
+    assert objects_are_equal(
+        chunk_along_seq(torch.tensor([[0, 1]]), chunks=5),
+        (torch.tensor([[0]]), torch.tensor([[1]])),
+    )
+
+
+def test_chunk_along_batch_chunks_1_returns_whole_tensor() -> None:
+    assert objects_are_equal(
+        chunk_along_batch(torch.tensor([[0], [1]]), chunks=1), (torch.tensor([[0], [1]]),)
+    )
+
+
+def test_split_along_batch_split_size_larger_than_batch() -> None:
+    assert objects_are_equal(
+        split_along_batch(torch.tensor([[0], [1]]), split_size_or_sections=10),
+        (torch.tensor([[0], [1]]),),
+    )
+
+
+def test_split_along_seq_sections_not_matching_size_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"split_with_sizes expects split_sizes to sum exactly"):
+        split_along_seq(torch.ones(2, 4), split_size_or_sections=[1, 1])
+
+
+def test_slice_along_seq_step_larger_than_size() -> None:
+    assert objects_are_equal(
+        slice_along_seq(torch.tensor([[0, 1, 2], [3, 4, 5]]), step=5), torch.tensor([[0], [3]])
+    )
+
+
+def test_slice_along_batch_empty_result_keeps_trailing_shape() -> None:
+    assert slice_along_batch(torch.ones(3, 2), start=5).shape == (0, 2)
+
+
+def test_slice_along_batch_returns_view() -> None:
+    tensor = torch.zeros(3, 2)
+    slice_along_batch(tensor, start=1)[0, 0] = 5.0
+    assert tensor[1, 0].item() == 5.0

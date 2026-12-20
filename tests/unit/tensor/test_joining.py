@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pytest
 import torch
 from coola.equality import objects_are_equal
@@ -12,6 +14,9 @@ from batchtensor.tensor import (
     stack_along_batch,
     stack_along_seq,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 #####################################
 #     Tests for cat_along_batch     #
@@ -235,3 +240,92 @@ def test_repeat_along_batch_scalar() -> None:
 def test_repeat_along_batch_negative_repeats() -> None:
     with pytest.raises(RuntimeError, match="negative"):
         repeat_along_batch(torch.ones(2, 2), -1)
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+@pytest.mark.parametrize("func", [cat_along_batch, cat_along_seq])
+def test_cat_empty_list_raises(func: Callable[[list[torch.Tensor]], torch.Tensor]) -> None:
+    with pytest.raises(ValueError, match=r"expected a non-empty list of Tensors"):
+        func([])
+
+
+@pytest.mark.parametrize("func", [cat_along_batch, cat_along_seq])
+def test_cat_single_tensor_keeps_values(func: Callable[[list[torch.Tensor]], torch.Tensor]) -> None:
+    assert objects_are_equal(func([torch.tensor([[1, 2], [3, 4]])]), torch.tensor([[1, 2], [3, 4]]))
+
+
+def test_cat_along_batch_mismatched_seq_size_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"Sizes of tensors must match except in dimension 0"):
+        cat_along_batch([torch.ones(2, 2), torch.ones(2, 3)])
+
+
+def test_cat_along_seq_mismatched_batch_size_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"Sizes of tensors must match except in dimension 1"):
+        cat_along_seq([torch.ones(2, 2), torch.ones(3, 2)])
+
+
+def test_cat_along_batch_different_seq_sizes_is_allowed_only_along_batch() -> None:
+    assert objects_are_equal(
+        cat_along_batch([torch.ones(1, 2), torch.zeros(2, 2)]),
+        torch.tensor([[1.0, 1.0], [0.0, 0.0], [0.0, 0.0]]),
+    )
+
+
+def test_cat_along_seq_different_seq_sizes() -> None:
+    assert objects_are_equal(
+        cat_along_seq([torch.ones(2, 1), torch.zeros(2, 2)]),
+        torch.tensor([[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]]),
+    )
+
+
+def test_cat_along_batch_empty_batch_tensor() -> None:
+    assert objects_are_equal(
+        cat_along_batch([torch.zeros(0, 2), torch.ones(1, 2)]), torch.ones(1, 2)
+    )
+
+
+@pytest.mark.parametrize("func", [stack_along_batch, stack_along_seq])
+def test_stack_empty_list_raises(func: Callable[[list[torch.Tensor]], torch.Tensor]) -> None:
+    with pytest.raises(RuntimeError, match=r"stack expects a non-empty TensorList"):
+        func([])
+
+
+@pytest.mark.parametrize("func", [stack_along_batch, stack_along_seq])
+def test_stack_mismatched_shapes_raises(
+    func: Callable[[list[torch.Tensor]], torch.Tensor],
+) -> None:
+    with pytest.raises(RuntimeError, match=r"stack expects each tensor to be equal size"):
+        func([torch.ones(2, 2), torch.ones(3, 2)])
+
+
+def test_stack_along_batch_single_tensor_shape() -> None:
+    assert stack_along_batch([torch.ones(2, 2)]).shape == (1, 2, 2)
+
+
+def test_stack_along_seq_single_tensor_shape() -> None:
+    assert stack_along_seq([torch.ones(2, 2)]).shape == (2, 1, 2)
+
+
+def test_stack_along_batch_values() -> None:
+    assert objects_are_equal(
+        stack_along_batch([torch.tensor([1, 2]), torch.tensor([3, 4])]),
+        torch.tensor([[1, 2], [3, 4]]),
+    )
+
+
+def test_stack_along_seq_values() -> None:
+    assert objects_are_equal(
+        stack_along_seq([torch.tensor([1, 2]), torch.tensor([3, 4])]),
+        torch.tensor([[1, 3], [2, 4]]),
+    )
+
+
+@pytest.mark.parametrize("func", [cat_along_batch, cat_along_seq])
+def test_cat_does_not_modify_inputs(func: Callable[[list[torch.Tensor]], torch.Tensor]) -> None:
+    tensors = [torch.ones(2, 2), torch.zeros(2, 2)]
+    func(tensors)
+    assert objects_are_equal(tensors, [torch.ones(2, 2), torch.zeros(2, 2)])

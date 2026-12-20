@@ -493,3 +493,51 @@ def test_topk_along_seq_non_tensor_leaf() -> None:
     data: Any = {"a": "x"}
     with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received str"):
         topk_along_seq(data, 2)
+
+
+#####################################
+#     Tests for the edge cases      #
+#####################################
+
+
+@pytest.mark.parametrize(
+    "func", [sort_along_batch, sort_along_seq, argsort_along_batch, argsort_along_seq]
+)
+def test_sort_non_tensor_leaf_raises(func: Any) -> None:
+    with pytest.raises(TypeError, match=r"Expected a torch.Tensor leaf but received int"):
+        func({"a": 1})
+
+
+@pytest.mark.parametrize(
+    "func", [sort_along_batch, sort_along_seq, argsort_along_batch, argsort_along_seq]
+)
+def test_sort_empty_dict(func: Any) -> None:
+    assert func({}) == {}
+
+
+@pytest.mark.parametrize("func", [sort_along_seq, argsort_along_seq])
+def test_sort_along_seq_1d_leaf_raises(func: Any) -> None:
+    with pytest.raises(IndexError, match=r"Dimension out of range"):
+        func({"a": torch.ones(2)})
+
+
+def test_sort_along_batch_does_not_modify_input() -> None:
+    data = {"a": torch.tensor([[3], [1], [2]])}
+    sort_along_batch(data)
+    assert objects_are_equal(data, {"a": torch.tensor([[3], [1], [2]])})
+
+
+def test_argsort_along_batch_nan_is_last() -> None:
+    assert objects_are_equal(
+        argsort_along_batch({"a": torch.tensor([[2.0], [float("nan")], [1.0]])}),
+        {"a": torch.tensor([[2], [0], [1]])},
+    )
+
+
+def test_topk_along_batch_k_larger_than_batch_raises() -> None:
+    with pytest.raises(RuntimeError, match=r"selected index k out of range"):
+        topk_along_batch({"a": torch.ones(2, 2)}, k=5)
+
+
+def test_topk_along_batch_empty_dict() -> None:
+    assert topk_along_batch({}, k=1) == {}
