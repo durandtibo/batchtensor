@@ -14,7 +14,7 @@ packages = ["src/batchtensor"]
 
 [project]
 name = "batchtensor"
-version = "0.1.2a1"
+version = "0.2.0"
 description = "Functions to manipulate batches of PyTorch tensors"
 readme = "README.md"
 authors = [{ name = "Thibaut Durand", email = "durand.tibo+gh@gmail.com" }]
