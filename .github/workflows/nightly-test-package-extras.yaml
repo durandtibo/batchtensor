@@ -37,9 +37,11 @@ jobs:
         os: ${{ fromJson(inputs.test-matrix).os_matrix }}
         python-version: ${{ fromJson(inputs.test-matrix).python_versions }}
         extra: ${{ fromJson(needs.get-extras.outputs.extras) }}
-        # torch has no cp313t wheel (only cp314t), so the locked install fails on 3.13t
+        # torch has no cp313t wheel (only cp314t), so the locked install fails on 3.13t.
+        # torch 2.16 and later has no wheel for macOS Intel, so exclude macos-15-intel.
         exclude:
           - python-version: 3.13t
+          - os: macos-15-intel
 
     steps:
       - name: Checkout
