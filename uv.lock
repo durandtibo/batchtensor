@@ -74,7 +74,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "coola", specifier = ">=2.0.0a4,<3.0" },
+    { name = "coola", specifier = ">=2.0,<3.0" },
     { name = "numpy", marker = "extra == 'numpy'", specifier = ">=1.24,<3.0" },
     { name = "torch", specifier = ">=2.4,<3.0" },
 ]
@@ -326,11 +326,11 @@ wheels = [
 
 [[package]]
 name = "coola"
-version = "2.0.0a5"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/1d/98/a549267665e1df2bd18a8fddb520ecac29d1b80ef92468392cfbb874af69/coola-2.0.0a5.tar.gz", hash = "sha256:b6819cf81e985acd95c31ce617a48f50e2039b3581f14e452e60a7a5a692b11c", size = 651677, upload-time = "2026-11-22T23:05:51.467Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1a/12/9e9810949d9832b99ce2cd2ccc20ff56c637786752ebc2d938863a7bd0cd/coola-2.0.0.tar.gz", hash = "sha256:47b125cf7a13f7ab71dab6f544bb1a8e36a437d5a15a624f9ab90fdf256a5899", size = 651545, upload-time = "2026-12-21T02:31:27.599Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ac/f9/a89f535badd691469571f9c2b6296b8dbc5fc94fe888f3f35dccf947b483/coola-2.0.0a5-py3-none-any.whl", hash = "sha256:18b22750ae324e213773d7eb7edb330da3ee25ca65af451bd8b2362c5eb925ab", size = 401331, upload-time = "2026-11-22T23:05:50.046Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/65/df93850474971d6cc106787f6af5858cfd1cc4089e012d78e081ad6dbeec/coola-2.0.0-py3-none-any.whl", hash = "sha256:62f9c2514293c6f567c66e6113f3e430236b9265578b1f8d48d16b7ae1491c76", size = 401745, upload-time = "2026-12-21T02:31:25.668Z" },
 ]
 
 [[package]]
