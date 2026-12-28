@@ -1,0 +1,2033 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://durandtibo.github.io/batchtensor/0.2/design_principles/">
+      
+      
+        <link rel="prev" href="../architecture/">
+      
+      
+        <link rel="next" href="../uguide/tensor/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Design principles - batchtensor</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#design-principles" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  You're not viewing the latest version.
+  <a href="../..">
+    <strong>Click here to go to latest.</strong>
+  </a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL(".."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="batchtensor" class="md-header__button md-logo" aria-label="batchtensor" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            batchtensor
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Design principles
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/durandtibo/batchtensor" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    durandtibo/batchtensor
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../get_started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Get Started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../architecture/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Architecture
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Design principles
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../uguide/tensor/" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../refs/nested/" class="md-tabs__link">
+          
+  
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="https://github.com/durandtibo/batchtensor" class="md-tabs__link">
+        
+  
+  
+    
+  
+  GitHub
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="batchtensor" class="md-nav__button md-logo" aria-label="batchtensor" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    batchtensor
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/durandtibo/batchtensor" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    durandtibo/batchtensor
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design principles
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-layout-is-fixed-p1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The layout is fixed (P1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two levels
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two levels">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tensor-functions-are-thin-wrappers-p2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tensor functions are thin wrappers (P2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nested-mirrors-tensor-p3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nested mirrors tensor (P3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-traversal-for-the-nested-level-p4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One traversal for the nested level (P4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structures-and-leaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structures and leaves
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structures and leaves">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-structure-is-preserved-p5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The structure is preserved (P5)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#supported-containers-d1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported containers (D1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#leaves-must-be-tensors-p6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaves must be tensors (P6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#leaves-are-independent-except-where-alignment-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaves are independent, except where alignment matters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#empty-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Empty structures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#containers-of-cat_-stack_-and-pad_sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Containers of cat_*, stack_* and pad_sequences
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#named-tuple-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Named-tuple results
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#behaviour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behaviour
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Behaviour">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#functions-are-pure-p7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions are pure (P7)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-error-contract-p8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One error contract (P8)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#randomness-is-explicit-p9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Randomness is explicit (P9)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-device-or-dtype-changes-p10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No device or dtype changes (P10)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#edge-cases-have-a-documented-result-p16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Edge cases have a documented result (P16)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#autograd-works-p11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Autograd works (P11)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-are-keyword-only-p12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options are keyword-only (P12)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#functions-are-typed-p13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions are typed (P13)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layers-only-import-downward-p14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers only import downward (P14)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#every-function-has-an-example-p15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every function has an example (P15)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-guaranteed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not guaranteed
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uguide/tensor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tensor Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uguide/nested/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nested Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uguide/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utility Functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../uguide/constants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constants
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../refs/nested/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nested Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../refs/tensor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tensor Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../refs/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utils Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../refs/constants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constants Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://github.com/durandtibo/batchtensor" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-layout-is-fixed-p1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The layout is fixed (P1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#two-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Two levels
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Two levels">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tensor-functions-are-thin-wrappers-p2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tensor functions are thin wrappers (P2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nested-mirrors-tensor-p3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        nested mirrors tensor (P3)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-traversal-for-the-nested-level-p4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One traversal for the nested level (P4)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structures-and-leaves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structures and leaves
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structures and leaves">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-structure-is-preserved-p5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The structure is preserved (P5)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#supported-containers-d1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported containers (D1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#leaves-must-be-tensors-p6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaves must be tensors (P6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#leaves-are-independent-except-where-alignment-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Leaves are independent, except where alignment matters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#empty-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Empty structures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#containers-of-cat_-stack_-and-pad_sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Containers of cat_*, stack_* and pad_sequences
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#named-tuple-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Named-tuple results
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#behaviour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Behaviour
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Behaviour">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#functions-are-pure-p7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions are pure (P7)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#one-error-contract-p8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One error contract (P8)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#randomness-is-explicit-p9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Randomness is explicit (P9)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-device-or-dtype-changes-p10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No device or dtype changes (P10)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#edge-cases-have-a-documented-result-p16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Edge cases have a documented result (P16)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#autograd-works-p11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Autograd works (P11)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-are-keyword-only-p12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options are keyword-only (P12)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#functions-are-typed-p13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Functions are typed (P13)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layers-only-import-downward-p14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers only import downward (P14)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#every-function-has-an-example-p15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every function has an example (P15)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-guaranteed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not guaranteed
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="design-principles">Design principles<a class="headerlink" href="#design-principles" title="Permanent link">&para;</a></h1>
+<p>This page describes the choices that shape <code>batchtensor</code>, what each choice gives you, and what it
+costs. Knowing them helps you predict how a function behaves, and decide whether the library fits
+your code or whether a plain <code>torch</code> call is a better tool for a given case.</p>
+<p>The labels in parentheses (P1, D1, ...) are stable names for the choices. The integration tests in
+<code>tests/integration</code> refer to them.</p>
+<blockquote>
+<p><code>batchtensor</code> is pre-1.0. The behaviour described here is the current one, but the API is not
+guaranteed to be stable between releases.</p>
+</blockquote>
+<h2 id="layout">Layout<a class="headerlink" href="#layout" title="Permanent link">&para;</a></h2>
+<h3 id="the-layout-is-fixed-p1">The layout is fixed (P1)<a class="headerlink" href="#the-layout-is-fixed-p1" title="Permanent link">&para;</a></h3>
+<p>The batch is dimension 0 and the sequence is dimension 1. Both come from
+<a href="../uguide/constants/"><code>BATCH_DIM</code> and <code>SEQ_DIM</code></a>, and no function takes a <code>dim</code> argument. A
+function name says what it does and where: <code>sum_along_batch</code>, <code>slice_along_seq</code>.</p>
+<ul>
+<li><strong>Gain:</strong> the call site is short and cannot pass the wrong dimension. All the functions agree on
+  what "batch" and "sequence" mean, so the <code>tensor</code> and <code>nested</code> APIs stay small and symmetric.</li>
+<li><strong>Cost:</strong> the library cannot operate on another dimension. Data laid out as <code>(seq, batch, ...)</code>
+  (the default of <code>torch.nn.LSTM</code>) must be transposed first, and an operation along a feature
+  dimension is a plain <code>torch</code> call.</li>
+</ul>
+<h2 id="two-levels">Two levels<a class="headerlink" href="#two-levels" title="Permanent link">&para;</a></h2>
+<h3 id="tensor-functions-are-thin-wrappers-p2"><code>tensor</code> functions are thin wrappers (P2)<a class="headerlink" href="#tensor-functions-are-thin-wrappers-p2" title="Permanent link">&para;</a></h3>
+<p>A function of <code>batchtensor.tensor</code> is one torch call with the dimension fixed. It has the semantics
+of that call and its result. It does not copy, cast or move data on its own. Its documentation
+therefore doubles as a pointer to the matching torch function.</p>
+<p>A small closed list of functions is more than one torch call. In each case the extra work is either
+validation that prevents a silent mistake, or a combination of calls that is easy to get wrong:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Why it is not one torch call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>masked_{sum,mean,amax,amin}_along_seq</code></td>
+<td><code>masked_fill</code> + reduction; the mask is validated (no sync)</td>
+</tr>
+<tr>
+<td><code>lengths_to_mask</code></td>
+<td>no torch equivalent; a sync only without <code>max_len</code></td>
+</tr>
+<tr>
+<td><code>pad_sequences</code></td>
+<td>no torch equivalent (<code>pad_sequence</code> is sequence-first)</td>
+</tr>
+<tr>
+<td><code>pad_along_*</code></td>
+<td><code>F.pad</code> with the dim fixed; checks <code>value</code> against the dtype</td>
+</tr>
+<tr>
+<td><code>repeat_along_*</code></td>
+<td>builds the <code>repeat</code> sizes; checks the number of dims</td>
+</tr>
+<tr>
+<td><code>index_select_along_*</code></td>
+<td>checks the index is 1-D (batch); a 2-D index is a per-sample gather (seq)</td>
+</tr>
+<tr>
+<td><code>permute_*</code>, <code>shuffle_*</code></td>
+<td><code>index_select</code> + a length check (<code>shuffle_*</code> draws the permutation)</td>
+</tr>
+<tr>
+<td><code>topk_*</code></td>
+<td>option <code>sort_output</code> for <code>sorted</code> (it shadows a builtin)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Gain:</strong> no surprise. If you know the torch function, you know the result, including the dtype,
+  the device and whether the output is a view.</li>
+<li><strong>Cost:</strong> the library adds no convenience that torch does not have. For example, a reduction over
+  a ragged batch needs an explicit mask (see <code>masked_*</code>); it is not inferred.</li>
+</ul>
+<h3 id="nested-mirrors-tensor-p3"><code>nested</code> mirrors <code>tensor</code> (P3)<a class="headerlink" href="#nested-mirrors-tensor-p3" title="Permanent link">&para;</a></h3>
+<p>Every <code>tensor</code> function that maps batch data has a <code>nested</code> function with the same name, options and
+defaults. <code>nested</code> adds <code>clone</code>, <code>detach</code>, <code>contiguous</code>, <code>pin_memory</code>, <code>to</code>, <code>to_numpy</code>,
+<code>from_numpy</code>, <code>batch_size</code> and <code>seq_len</code>. <code>lengths_to_mask</code> has no <code>nested</code> twin because its input
+is not a batch of tensors. In the nested masked reductions, the <code>mask</code> is one tensor shared by all
+the leaves.</p>
+<ul>
+<li><strong>Gain:</strong> code written for a single tensor moves to a dict of tensors by changing an import.</li>
+<li><strong>Cost:</strong> the nested level cannot express an operation that needs different arguments per leaf.
+  Apply the <code>tensor</code> function to each leaf yourself for that.</li>
+</ul>
+<h3 id="one-traversal-for-the-nested-level-p4">One traversal for the nested level (P4)<a class="headerlink" href="#one-traversal-for-the-nested-level-p4" title="Permanent link">&para;</a></h3>
+<p>A nested function contains no recursion of its own. It calls one of three helpers of
+<a href="../uguide/utils/"><code>batchtensor.utils.structure</code></a>: <code>apply_to_tensors</code> (one structure in, one out),
+<code>split_tensors</code> (one in, several out) and <code>combine_tensors</code> (several in, one out). The traversal,
+the type check on the leaves and the error messages are therefore identical for all the functions.</p>
+<ul>
+<li><strong>Gain:</strong> one place defines how structures are walked. You can use the same helpers for an
+  operation <code>batchtensor</code> does not provide.</li>
+<li><strong>Cost:</strong> an operation that does not fit one of the three shapes is not a nested function.</li>
+<li><strong>Consequence:</strong> element-wise functions (<code>exp</code>, <code>log</code>, <code>clamp</code>, ...) have no nested version, since
+  they do not depend on the layout. Use <code>apply_to_tensors(data, torch.exp)</code>.</li>
+</ul>
+<h2 id="structures-and-leaves">Structures and leaves<a class="headerlink" href="#structures-and-leaves" title="Permanent link">&para;</a></h2>
+<h3 id="the-structure-is-preserved-p5">The structure is preserved (P5)<a class="headerlink" href="#the-structure-is-preserved-p5" title="Permanent link">&para;</a></h3>
+<p>A function that maps every leaf returns the input structure with each leaf replaced. Container types,
+keys and the order of the keys are those of <code>coola.recursive</code>. <code>cat_*</code>, <code>stack_*</code>, <code>chunk_*</code> and
+<code>split_*</code> also keep the container types (see below for <code>cat_*</code> and <code>stack_*</code>).</p>
+<h3 id="supported-containers-d1">Supported containers (D1)<a class="headerlink" href="#supported-containers-d1" title="Permanent link">&para;</a></h3>
+<p>The supported structure is a tensor, or a <code>dict</code>, <code>list</code> or <code>tuple</code> of supported structures, and
+their subclasses (<code>OrderedDict</code>, <code>defaultdict</code>, named tuples). This is the <code>NestedTensor</code> type, and
+the three structure helpers apply the same rule. Sets and dataclasses are outside the contract: they
+may work through <code>coola</code>, but nothing in the tests or the documentation promises it.</p>
+<ul>
+<li><strong>Gain:</strong> a small contract that is fully tested and typed.</li>
+<li><strong>Cost:</strong> a custom container (a dataclass batch, for example) must be converted to a dict first.</li>
+</ul>
+<h3 id="leaves-must-be-tensors-p6">Leaves must be tensors (P6)<a class="headerlink" href="#leaves-must-be-tensors-p6" title="Permanent link">&para;</a></h3>
+<p>A leaf that is not a <code>torch.Tensor</code> raises a <code>TypeError</code> that names the type of the leaf. Nothing is
+skipped silently. <code>from_numpy</code> is the one exception: its leaves are arrays.</p>
+<ul>
+<li><strong>Gain:</strong> a typo or an unexpected <code>None</code> or <code>str</code> in a batch is reported where it happens, not
+  later as a shape mismatch.</li>
+<li><strong>Cost:</strong> a batch with metadata (names, ids) cannot be passed as is. Split the tensors from the
+  metadata first.</li>
+</ul>
+<h3 id="leaves-are-independent-except-where-alignment-matters">Leaves are independent, except where alignment matters<a class="headerlink" href="#leaves-are-independent-except-where-alignment-matters" title="Permanent link">&para;</a></h3>
+<p>Functions that map a tensor function do not compare the sizes of the leaves. Three families check
+something, because the output of different leaves must line up:</p>
+<ul>
+<li><code>shuffle_*</code> requires all the leaves to have the same size along the dimension, since one
+  permutation is shared.</li>
+<li><code>chunk_*</code> and <code>split_*</code> require every leaf to be split into the same number of pieces. They do not
+  require the same sizes: leaves of size 4 and 3 split by <code>chunks=2</code> give pieces of different
+  lengths, and no error.</li>
+<li><code>cat_*</code> and <code>stack_*</code> require all the structures to have the same layout (the same keys and
+  lengths).</li>
+</ul>
+<p>All of these raise a <code>ValueError</code>.</p>
+<ul>
+<li><strong>Gain:</strong> the cheap functions do no extra work; the functions that would silently misalign the
+  number of pieces or the permutation check.</li>
+<li><strong>Cost:</strong> a mapped function does not tell you that two leaves have different batch sizes, and
+  <code>chunk_*</code> does not detect leaves of different sizes. Check with <code>batch_size(data)</code>, which raises
+  when the sizes differ.</li>
+</ul>
+<h3 id="empty-structures">Empty structures<a class="headerlink" href="#empty-structures" title="Permanent link">&para;</a></h3>
+<p>A function that does not need a size keeps the empty structure: <code>sum_along_batch({})</code> returns <code>{}</code>.
+A function that needs a size raises a <code>ValueError</code>: <code>chunk_*</code>, <code>split_*</code> and <code>shuffle_*</code> on a
+structure without tensor, and <code>cat_*</code> and <code>stack_*</code> on an empty sequence of structures.</p>
+<h3 id="containers-of-cat_-stack_-and-pad_sequences">Containers of <code>cat_*</code>, <code>stack_*</code> and <code>pad_sequences</code><a class="headerlink" href="#containers-of-cat_-stack_-and-pad_sequences" title="Permanent link">&para;</a></h3>
+<p>The container types of the output are the ones of the first item. <code>[list, tuple]</code> gives a list and
+<code>[dict, OrderedDict]</code> gives a dict. A mapping combined with a sequence raises a <code>ValueError</code>.</p>
+<h3 id="named-tuple-results">Named-tuple results<a class="headerlink" href="#named-tuple-results" title="Permanent link">&para;</a></h3>
+<p><code>max</code>, <code>min</code>, <code>median</code>, <code>sort</code> and <code>topk</code> return a <code>torch.return_types.*</code> object. In the nested
+output it is the leaf, so <code>max_along_batch({"a": x})</code> is <code>{"a": torch.return_types.max(...)}</code>.</p>
+<h2 id="behaviour">Behaviour<a class="headerlink" href="#behaviour" title="Permanent link">&para;</a></h2>
+<h3 id="functions-are-pure-p7">Functions are pure (P7)<a class="headerlink" href="#functions-are-pure-p7" title="Permanent link">&para;</a></h3>
+<p>Inputs are never modified. The output does not alias the input, except where torch returns a view
+(<code>slice</code>, <code>select</code>, <code>chunk</code>, <code>split</code>, <code>detach</code>, <code>from_numpy</code>, and <code>to_numpy</code> on CPU) or the input
+itself (<code>to</code>, <code>contiguous</code>, <code>pin_memory</code>). <code>batchtensor</code> adds no shortcut that returns its input:
+<code>pad_along_seq(x, 0)</code> is a new tensor.</p>
+<ul>
+<li><strong>Gain:</strong> you can write to the output of a function that is not in the list above without
+  touching the input.</li>
+<li><strong>Cost:</strong> a no-op call such as <code>pad_along_seq(x, 0)</code> still allocates. Skip the call yourself if
+  you know it is a no-op.</li>
+</ul>
+<h3 id="one-error-contract-p8">One error contract (P8)<a class="headerlink" href="#one-error-contract-p8" title="Permanent link">&para;</a></h3>
+<p>A leaf that is not a tensor is a <code>TypeError</code>. An argument that <code>batchtensor</code> validates is a
+<code>ValueError</code>. Anything else is the torch error, unchanged. The library validates only what torch
+cannot see, or what torch accepts but with another meaning than the one you intend.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Exception</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A leaf is not a <code>torch.Tensor</code></td>
+<td><code>TypeError</code></td>
+</tr>
+<tr>
+<td><code>cat</code>/<code>stack</code> receives no item or structures with different layout</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td>Leaves of different size (<code>shuffle_*</code>) or piece count (<code>chunk_*</code>, <code>split_*</code>)</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>pad_size &lt; 0</code>, a <code>value</code> that does not fit the dtype, a bad <code>side</code></td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>cat</code>/<code>stack</code> combines a mapping with a sequence</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>repeat_*</code>, <code>seq_len</code>, <code>shuffle_*</code> on a tensor with too few dims</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>select_along_seq</code>, <code>slice_along_seq</code>, <code>sum_along_seq</code> on a 1-D tensor</td>
+<td>torch's <code>IndexError</code></td>
+</tr>
+<tr>
+<td><code>pad_sequences</code> receives tensors of different dtype or device</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td>A <code>permutation</code>/<code>index</code> with the wrong ndim or length</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>lengths</code> is not a 1-D integer tensor</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>repeats &lt; 0</code>, <code>chunks &lt;= 0</code>, a bad dtype</td>
+<td>torch's own error</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Gain:</strong> the type of the exception tells you whether the data or the arguments are wrong.</li>
+<li><strong>Cost:</strong> two kinds of message. Torch errors keep their torch wording, and are not translated.</li>
+</ul>
+<h3 id="randomness-is-explicit-p9">Randomness is explicit (P9)<a class="headerlink" href="#randomness-is-explicit-p9" title="Permanent link">&para;</a></h3>
+<p>Randomness comes only from an explicit <code>generator</code> (a <code>torch.Generator</code> or an <code>int</code> seed). Without
+one, the global torch random state is used. One permutation is drawn and shared by all the leaves,
+so the leaves stay aligned.</p>
+<h3 id="no-device-or-dtype-changes-p10">No device or dtype changes (P10)<a class="headerlink" href="#no-device-or-dtype-changes-p10" title="Permanent link">&para;</a></h3>
+<p>No function moves data between devices or casts a dtype. A function does not trigger a host-device
+synchronization either, except <code>lengths_to_mask</code> without <code>max_len</code> (it must read the largest
+length). A function that would need a synchronization to validate its input documents its behaviour
+instead of checking.</p>
+<ul>
+<li><strong>Gain:</strong> the functions are safe inside a training step on an accelerator.</li>
+<li><strong>Cost:</strong> some mistakes are not caught. <code>permute_*</code> checks the length of the permutation but not
+  that it has no repeated index, because that check would synchronize.</li>
+</ul>
+<h3 id="edge-cases-have-a-documented-result-p16">Edge cases have a documented result (P16)<a class="headerlink" href="#edge-cases-have-a-documented-result-p16" title="Permanent link">&para;</a></h3>
+<p>A function never has an "undefined" result on empty or degenerate input. The result is either
+documented here or "whatever torch does":</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Case</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>masked_mean_along_seq</code></td>
+<td>a row without valid step</td>
+<td><code>nan</code> (0 / 0)</td>
+</tr>
+<tr>
+<td><code>masked_amax_along_seq</code>, <code>masked_amin_*</code></td>
+<td>a row without valid step</td>
+<td>the lowest (highest) value of the dtype</td>
+</tr>
+<tr>
+<td><code>masked_sum_along_seq</code></td>
+<td>a row without valid step</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>permute_*</code></td>
+<td>a repeated index</td>
+<td>not checked: only the length is</td>
+</tr>
+<tr>
+<td><code>lengths_to_mask</code></td>
+<td>a negative length</td>
+<td>a row of <code>False</code></td>
+</tr>
+<tr>
+<td><code>lengths_to_mask</code></td>
+<td><code>max_len</code> below a length</td>
+<td>the row is truncated to <code>max_len</code></td>
+</tr>
+<tr>
+<td><code>pad_*</code></td>
+<td><code>pad_size == 0</code></td>
+<td>a new tensor equal to the input</td>
+</tr>
+<tr>
+<td><code>pad_sequences</code></td>
+<td>tensors of different dtype</td>
+<td><code>ValueError</code></td>
+</tr>
+<tr>
+<td><code>pad_sequences</code></td>
+<td>a zero-length tensor</td>
+<td>a row of <code>value</code></td>
+</tr>
+</tbody>
+</table>
+<p>To guard against a fully masked row, test <code>mask.any(dim=1)</code> yourself. The library does not do it
+because the test needs a synchronization.</p>
+<h3 id="autograd-works-p11">Autograd works (P11)<a class="headerlink" href="#autograd-works-p11" title="Permanent link">&para;</a></h3>
+<p>Gradients flow through every function whose torch operation is differentiable. Only <code>to_numpy</code>
+detaches, since a NumPy array has no graph.</p>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<h3 id="options-are-keyword-only-p12">Options are keyword-only (P12)<a class="headerlink" href="#options-are-keyword-only-p12" title="Permanent link">&para;</a></h3>
+<p>The positional arguments are the data and the arguments that define the operation. Options
+(<code>keepdim</code>, <code>descending</code>, <code>stable</code>, <code>step</code>, <code>value</code>, <code>side</code>, <code>generator</code>, <code>max_len</code>,
+<code>memory_format</code>) are keyword-only, so <code>pad_along_seq(x, 2, value=1.0)</code> is readable and a new option
+never shifts an existing argument.</p>
+<h3 id="functions-are-typed-p13">Functions are typed (P13)<a class="headerlink" href="#functions-are-typed-p13" title="Permanent link">&para;</a></h3>
+<p>A function that maps a structure has the type <code>T -&gt; T</code>, with <code>T</code> bound to <code>NestedTensor</code>: a dict in
+gives a dict out, a tensor in gives a tensor out. The functions that return named tuples return
+<code>NestedTensor</code>, because the leaf type changes.</p>
+<h3 id="layers-only-import-downward-p14">Layers only import downward (P14)<a class="headerlink" href="#layers-only-import-downward-p14" title="Permanent link">&para;</a></h3>
+<p><code>constants</code> &lt;- <code>utils</code> &lt;- <code>tensor</code> &lt;- <code>nested</code>; a module imports only from the layers on its left,
+and <code>import-linter</code> checks it in CI. <code>torch</code> and <code>coola</code> are the only required dependencies. NumPy
+is needed only for <code>from_numpy</code> and <code>to_numpy</code>, and it is imported lazily.</p>
+<h3 id="every-function-has-an-example-p15">Every function has an example (P15)<a class="headerlink" href="#every-function-has-an-example-p15" title="Permanent link">&para;</a></h3>
+<p>Every public function has a docstring with a runnable example that is run as a doctest.</p>
+<h2 id="not-guaranteed">Not guaranteed<a class="headerlink" href="#not-guaranteed" title="Permanent link">&para;</a></h2>
+<p>These behaviours exist today, but do not rely on them:</p>
+<ul>
+<li>Two keys that point to the same tensor are processed twice (shared references are not detected).</li>
+<li>Memory sharing between input and output, except for the views listed above.</li>
+<li>The order of the leaves inside a set.</li>
+<li>Dim-last or sequence-first layouts: they are not supported.</li>
+<li>Cross-leaf validation beyond the checks listed in "Leaves are independent, except where alignment
+  matters".</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2024 - present Thibaut Durand
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.expand", "content.code.copy", "content.code.select", "content.code.annotate"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"method": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
