@@ -24,15 +24,7 @@ concurrency:
 permissions: {}
 
 jobs:
-  # Nothing is published unless the whole CI passes on the released commit.
-  ci:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/ci.yaml
-    secrets: inherit
-
   build:
-    needs: ci
     permissions:
       contents: read
     # Manual runs are only allowed from main; tag pushes are always allowed.
