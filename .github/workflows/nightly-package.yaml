@@ -21,7 +21,6 @@ jobs:
       contents: read
     uses: ./.github/workflows/lib-get-test-matrix.yaml
 
-  # The latest release is installed (batchtensor 0.2.0 and later are stable releases).
   stable:
     permissions:
       contents: read
@@ -46,6 +45,33 @@ jobs:
     needs: get-matrix
     uses: ./.github/workflows/nightly-test-package-extras.yaml
     with:
+      test-matrix: ${{ needs.get-matrix.outputs.test_matrix }}
+
+  latest:
+    permissions:
+      contents: read
+    needs: get-matrix
+    uses: ./.github/workflows/nightly-test-package.yaml
+    with:
+      install-cmd: "uv pip install --pre batchtensor"
+      test-matrix: ${{ needs.get-matrix.outputs.test_matrix }}
+
+  latest-all:
+    permissions:
+      contents: read
+    needs: get-matrix
+    uses: ./.github/workflows/nightly-test-package.yaml
+    with:
+      install-cmd: 'uv pip install --pre "batchtensor[all]"' # "all" installs everything
+      test-matrix: ${{ needs.get-matrix.outputs.test_matrix }}
+
+  latest-extras:
+    permissions:
+      contents: read
+    needs: get-matrix
+    uses: ./.github/workflows/nightly-test-package-extras.yaml
+    with:
+      install-args: "--pre"
       test-matrix: ${{ needs.get-matrix.outputs.test_matrix }}
 
   #################################
